@@ -1,0 +1,82 @@
+# XHC WHB04B-6 wireless pendant, X/Z lathe.
+# Loaded from my-lathe.ini after my-lathe.hal, whose signals it extends where a
+# halui/spindle pin is already on a net (a HAL pin can only be on one signal).
+
+# -s: wheel changes spindle override with the feed knob on Lead
+# -f: wheel changes feed override in MPG mode
+# LinuxCNC starts without the pendant dongle; the driver connects when it appears.
+loadusr -W xhc-whb04b-6 -Hsf
+
+# --- machine on/off (RESET button) ---
+net machine-is-on             =>  whb.halui.machine.is-on
+net pdnt-machine-on           whb.halui.machine.on              =>  halui.machine.on
+net pdnt-machine-off          whb.halui.machine.off             =>  halui.machine.off
+
+# --- program (Start/Pause, Stop) ---
+net pdnt-program-is-idle      halui.program.is-idle             =>  whb.halui.program.is-idle
+net pdnt-program-is-paused    halui.program.is-paused           =>  whb.halui.program.is-paused
+net pdnt-program-is-running   halui.program.is-running          =>  whb.halui.program.is-running
+net pdnt-program-run          whb.halui.program.run             =>  halui.program.run
+net pdnt-program-pause        whb.halui.program.pause           =>  halui.program.pause
+net pdnt-program-resume       whb.halui.program.resume          =>  halui.program.resume
+net pdnt-program-stop         whb.halui.program.stop            =>  halui.program.stop
+
+# --- modes ---
+net pdnt-mode-manual          whb.halui.mode.manual             =>  halui.mode.manual
+net pdnt-mode-auto            whb.halui.mode.auto               =>  halui.mode.auto
+net pdnt-mode-joint           whb.halui.mode.joint              =>  halui.mode.joint
+net pdnt-mode-teleop          whb.halui.mode.teleop             =>  halui.mode.teleop
+net pdnt-mode-is-auto         halui.mode.is-auto                =>  whb.halui.mode.is-auto
+net pdnt-mode-is-manual       halui.mode.is-manual              =>  whb.halui.mode.is-manual
+net pdnt-mode-is-joint        halui.mode.is-joint               =>  whb.halui.mode.is-joint
+net pdnt-mode-is-teleop       halui.mode.is-teleop              =>  whb.halui.mode.is-teleop
+net MDI-mode                  =>  whb.halui.mode.is-mdi
+
+# --- homing (M-Home button) ---
+# Before homing, the driver switches to teleop so the wheel can jog. It checks only
+# the selected axis, so both pins follow the all-homed state.
+net pdnt-all-homed            motion.is-all-homed               =>  whb.halui.joint.x.is-homed whb.halui.joint.z.is-homed
+net pdnt-home-all             whb.button.m-home                 =>  halui.home-all
+
+# --- X jog ---
+net axis-select-x             <=  whb.halui.axis.x.select
+net pdnt-x-jog-enable         whb.axis.x.jog-enable             =>  axis.x.jog-enable
+net pdnt-x-jog-counts         whb.axis.x.jog-counts             =>  axis.x.jog-counts
+net pdnt-x-jog-scale          whb.axis.x.jog-scale              =>  axis.x.jog-scale
+net pdnt-x-jog-vel-mode       whb.axis.x.jog-vel-mode           =>  axis.x.jog-vel-mode
+
+# --- Z jog ---
+net axis-select-z             <=  whb.halui.axis.z.select
+net pdnt-z-jog-enable         whb.axis.z.jog-enable             =>  axis.z.jog-enable
+net pdnt-z-jog-counts         whb.axis.z.jog-counts             =>  axis.z.jog-counts
+net pdnt-z-jog-scale          whb.axis.z.jog-scale              =>  axis.z.jog-scale
+net pdnt-z-jog-vel-mode       whb.axis.z.jog-vel-mode           =>  axis.z.jog-vel-mode
+
+# --- position display ---
+net pdnt-x-pos-feedback       halui.axis.x.pos-feedback         =>  whb.halui.axis.x.pos-feedback
+net pdnt-x-pos-relative       halui.axis.x.pos-relative         =>  whb.halui.axis.x.pos-relative
+net pdnt-z-pos-feedback       halui.axis.z.pos-feedback         =>  whb.halui.axis.z.pos-feedback
+net pdnt-z-pos-relative       halui.axis.z.pos-relative         =>  whb.halui.axis.z.pos-relative
+
+# --- feed override ---
+net pdnt-max-velocity         halui.max-velocity.value          =>  whb.halui.max-velocity.value
+net pdnt-feed-ovr-value       halui.feed-override.value         =>  whb.halui.feed-override.value
+net pdnt-feed-ovr-scale       whb.halui.feed-override.scale     =>  halui.feed-override.scale
+net pdnt-feed-ovr-inc         whb.halui.feed-override.increase  =>  halui.feed-override.increase
+net pdnt-feed-ovr-dec         whb.halui.feed-override.decrease  =>  halui.feed-override.decrease
+
+# --- spindle ---
+net spindle-enable            =>  whb.halui.spindle.is-on
+net spindle-vel-cmd-rpm-abs   =>  whb.halui.spindle-speed-cmd
+net spindle-manual-stop       <=  whb.halui.spindle.stop
+net pdnt-spindle-ovr-value    halui.spindle.0.override.value    =>  whb.halui.spindle-override.value
+net pdnt-spindle-ovr-scale    whb.halui.spindle-override.scale  =>  halui.spindle.0.override.scale
+net pdnt-spindle-ovr-inc      whb.halui.spindle-override.increase  =>  halui.spindle.0.override.increase
+net pdnt-spindle-ovr-dec      whb.halui.spindle-override.decrease  =>  halui.spindle.0.override.decrease
+
+# Spindle start from the pendant. S-ON/OFF starts at the last S word right away.
+# whb.halui.spindle.start and .reverse stay unlinked: halui.spindle.0.start always
+# runs forward, and the machine has no CCW output.
+#net spindle-manual-cw        <=  whb.halui.spindle.forward
+#net pdnt-spindle-increase    whb.halui.spindle.increase        =>  halui.spindle.0.increase
+#net pdnt-spindle-decrease    whb.halui.spindle.decrease        =>  halui.spindle.0.decrease

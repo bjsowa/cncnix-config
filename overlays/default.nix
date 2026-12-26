@@ -10,8 +10,11 @@
       };
     in
     {
+      linuxcnc = linuxcnc-pkgs.linuxcnc.overrideAttrs (old: {
+        patches = old.patches ++ [ ./xhc-whb04b-6.patch ];
+      });
+
       inherit (linuxcnc-pkgs)
-        linuxcnc
         mesaflash
         blt
         ;

@@ -1,0 +1,81 @@
+--- a/src/hal/user_comps/xhc-whb04b-6/pendant.cc
++++ b/src/hal/user_comps/xhc-whb04b-6/pendant.cc
+@@ -587,6 +587,12 @@
+     return mStepMode;
+ }
+ // ----------------------------------------------------------------------
++void FeedRotaryButton::setStepMode_5_10(bool enable)
++{
++    mIsStepMode_5_10 = enable;
++    update();
++}
++// ----------------------------------------------------------------------
+ float FeedRotaryButton::stepSize() const
+ {
+     return mStepSize;
+@@ -621,8 +627,10 @@
+         mStepSize    = mStepSizeMapper.getStepSize(second);
+         mIsPermitted = mStepSizeMapper.isPermitted(second);
+         
+-        if (mIsStepMode_5_10 && mStepSize > 2) {mStepSize    = 0;}             // TODO DOES NOT WORK bool variable seems to be not synched inside pendant.h
+-        
++        if (!mIsStepMode_5_10 && mStepSize > 2)
++        {
++            mStepSize = 0;
++        }
+     }
+     else if (mStepMode == HandwheelStepmodes::Mode::CON)
+     {
+@@ -734,7 +742,12 @@
+ 
+     if (mIsEnabled)
+     {
+-        mCounters.count(delta);
++        // In MPG mode the wheel does not jog. Counting there would add up to a
++        // single large move on the first jog click.
++        if (mCounters.isLeadCounterActive() || mFeedButton.stepMode() != HandwheelStepmodes::Mode::MPG)
++        {
++            mCounters.count(delta);
++        }
+         mEventListener->onJogDialEvent(mCounters, delta);
+     }
+ 
+@@ -749,7 +762,7 @@
+     mPressedButtons(),
+     mCurrentMetaButton(&KeyCodes::Meta.undefined),
+     mAxisButton(KeyCodes::Axis.undefined, listener),
+-    mFeedButton(KeyCodes::Feed.undefined, HandwheelStepmodes::Mode::MPG, listener),
++    mFeedButton(KeyCodes::Feed.undefined, HandwheelStepmodes::Mode::STEP, listener),
+     mPreviousState(previousState),
+     mEventListener(listener)
+ {
+@@ -1577,7 +1590,8 @@
+ // ----------------------------------------------------------------------
+ void Pendant::setStepMode_5_10(bool enable)
+ {
+-    mIsStepMode_5_10 = true;
++    mIsStepMode_5_10 = enable;
++    mCurrentButtonsState.feedButton().setStepMode_5_10(enable);
+ }
+ // ----------------------------------------------------------------------
+ Display::Display(const ButtonsState& currentButtonsState, Hal& hal, UsbOutPackageData& displayData) :
+--- a/src/hal/user_comps/xhc-whb04b-6/pendant.h
++++ b/src/hal/user_comps/xhc-whb04b-6/pendant.h
+@@ -392,6 +392,8 @@
+     virtual bool setKeyCode(const KeyCode& keyCode) override;
+     void setStepMode(HandwheelStepmodes::Mode stepMode);
+     HandwheelStepmodes::Mode stepMode() const;
++    //! Permits the 5mm and 10mm positions in step mode; their step size is 0 otherwise.
++    void setStepMode_5_10(bool enable);
+     float stepSize() const;
+     bool isPermitted() const override;
+     FeedRotaryButton& operator=(const FeedRotaryButton& other);
+@@ -400,7 +402,7 @@
+     HandwheelStepmodes::Mode mStepMode;
+     bool                     mIsPermitted;
+     float                    mStepSize;
+-    bool                     mIsStepMode_5_10;
++    bool                     mIsStepMode_5_10{false};
+     KeyEventListener* mEventListener;
+ 
+     static const HandwheelStepModeStepSize       mStepSizeMapper;
