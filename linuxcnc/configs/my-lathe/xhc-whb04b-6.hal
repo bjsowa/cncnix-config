@@ -74,9 +74,11 @@ net pdnt-spindle-ovr-scale    whb.halui.spindle-override.scale  =>  halui.spindl
 net pdnt-spindle-ovr-inc      whb.halui.spindle-override.increase  =>  halui.spindle.0.override.increase
 net pdnt-spindle-ovr-dec      whb.halui.spindle-override.decrease  =>  halui.spindle.0.override.decrease
 
-# Spindle start from the pendant. S-ON/OFF starts at the last S word right away.
-# whb.halui.spindle.start and .reverse stay unlinked: halui.spindle.0.start always
-# runs forward, and the machine has no CCW output.
-#net spindle-manual-cw        <=  whb.halui.spindle.forward
-#net pdnt-spindle-increase    whb.halui.spindle.increase        =>  halui.spindle.0.increase
-#net pdnt-spindle-decrease    whb.halui.spindle.decrease        =>  halui.spindle.0.decrease
+# Fn + S-ON/OFF starts clockwise at the last S word, S-ON/OFF alone only stops.
+# whb.halui.spindle.start, .forward, .reverse and .increase stay unlinked: the driver
+# drives them on a plain S-ON/OFF press.
+net spindle-manual-cw         <=  whb.button.macro-8
+
+# Fn + Spindle+/-: speed in 100 rpm steps while the spindle runs
+net pdnt-spindle-increase     whb.button.macro-3                =>  halui.spindle.0.increase
+net pdnt-spindle-decrease     whb.button.macro-4                =>  halui.spindle.0.decrease
