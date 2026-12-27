@@ -1,0 +1,10 @@
+# X direction, set by remap_subs/toolchange.ngc
+net x-kins-type       motion.analog-out-00         =>  motion.switchkins-type
+
+# 3D model
+loadusr -Wn lathe-sim-model python3 ./lathe_sim_model.py
+net x-motor-pos       joint.0.pos-fb               =>  lathe-sim-model.x-motor-pos
+net z-motor-pos       joint.1.pos-fb               =>  lathe-sim-model.z-motor-pos
+net x-program-pos     halui.axis.x.pos-relative    =>  lathe-sim-model.x-program-pos
+net x-reversed        kinstype.is-1                =>  lathe-sim-model.x-reversed
+net loaded-tool       iocontrol.0.tool-number      =>  lathe-sim-model.tool-number

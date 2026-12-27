@@ -1,0 +1,20 @@
+(M6: change the tool, point X+ away from the stock on its side, apply its offset)
+o<toolchange> sub
+  #<reversed> = 0
+  o10 if [#<_selected_tool> EQ #<_ini[lathe_tools]front_tool>]
+    #<reversed> = 1
+  o10 endif
+
+  M6                      (built-in tool change)
+  M66 E0 L0
+  M68 E0 Q#<reversed>     (motion.switchkins-type)
+  M66 E0 L0               (re-read the position in the new direction)
+
+  o20 if [[#<_task> EQ 1] AND [#<_hal[kinstype.is-1]> NE #<reversed>]]
+    (debug, M6: X direction did not switch, stopping)
+    M2
+  o20 endif
+
+  G43
+o<toolchange> endsub
+M2

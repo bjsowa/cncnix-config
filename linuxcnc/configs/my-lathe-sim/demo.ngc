@@ -1,0 +1,28 @@
+(T1 turns a profile towards the chuck, then T2 turns a taper and a smaller diameter away from it)
+
+G21 G18 G7 G90 G94 G40
+G10 L2 P1 X0 Z100 (G54 on the face of the 100 mm long stock)
+G54
+
+T1 M6
+M3 S1000
+G0 X60 Z5
+G0 X26
+G1 Z0 F600
+G3 X46 Z-10 I0 K-10
+G1 Z-40
+G1 X60
+G0 Z60
+
+T2 M6
+M3 S1000
+G0 X60 Z60
+G0 Z-50
+G1 X50 F600
+G1 X44 Z-40
+G1 Z5
+G0 X60
+G0 Z60
+
+M5
+M2

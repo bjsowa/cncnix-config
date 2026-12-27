@@ -1,0 +1,2 @@
+T1 P1 X+0.000000 Z+0.000000 D0.8 I+85.000000 J+25.000000 Q2 ; Rear turning tool, cuts towards the chuck
+T2 P2 X-240.000000 Z+0.000000 D0.8 I+95.000000 J+155.000000 Q1 ; Front turning tool, cuts away from the chuck

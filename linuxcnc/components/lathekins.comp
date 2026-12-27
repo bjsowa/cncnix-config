@@ -1,0 +1,95 @@
+component lathekins "XZ lathe kinematics with a switchable X direction";
+
+description
+"""
+Switchable kinematics for a lathe with tools on both sides of the stock on
+one X slide. Joint 0 is X, joint 1 is Z.
+
+type0 (default): X = joint 0
+
+type1: X = -joint 0
+
+*motion.switchkins-type* selects the type.
+""";
+
+pin out s32 unused "Not used: halcompile requires at least one pin";
+license "GPL";
+;;
+
+#include "rtapi_math.h"
+#include "kinematics.h"
+
+static struct haldata {
+    hal_bit_t *is_0;
+    hal_bit_t *is_1;
+} *haldata;
+
+static int x_reversed = 0;
+
+EXPORT_SYMBOL(kinematicsType);
+EXPORT_SYMBOL(kinematicsSwitchable);
+EXPORT_SYMBOL(kinematicsSwitch);
+EXPORT_SYMBOL(kinematicsForward);
+EXPORT_SYMBOL(kinematicsInverse);
+
+static int lathekins_setup(void) {
+    int res = 0;
+
+    if (comp_id < 0) return -1;
+    if (hal_set_unready(comp_id)) return -1;
+
+    haldata = hal_malloc(sizeof(*haldata));
+    if (!haldata) return -1;
+
+    res += hal_pin_bit_new("kinstype.is-0", HAL_OUT, &haldata->is_0, comp_id);
+    res += hal_pin_bit_new("kinstype.is-1", HAL_OUT, &haldata->is_1, comp_id);
+    if (res) return -1;
+
+    *haldata->is_0 = 1;
+    *haldata->is_1 = 0;
+    return hal_ready(comp_id);
+}
+
+// motmod calls this once while loading, which is when the pins are created.
+KINEMATICS_TYPE kinematicsType() {
+    static int is_setup = 0;
+
+    if (!is_setup) {
+        is_setup = 1;
+        if (lathekins_setup())
+            rtapi_print_msg(RTAPI_MSG_ERR, "lathekins: setup failed\n");
+    }
+    return KINEMATICS_BOTH;
+}
+
+int kinematicsSwitchable() { return 1; }
+
+int kinematicsSwitch(int new_type) {
+    if (new_type != 0 && new_type != 1) {
+        rtapi_print_msg(RTAPI_MSG_ERR, "lathekins: bad type %d\n", new_type);
+        return -1;
+    }
+    x_reversed = new_type;
+    *haldata->is_0 = !x_reversed;
+    *haldata->is_1 = x_reversed;
+    return 0;
+}
+
+int kinematicsForward(const double *joints, EmcPose *pos,
+                      const KINEMATICS_FORWARD_FLAGS *fflags,
+                      KINEMATICS_INVERSE_FLAGS *iflags) {
+    pos->tran.x = x_reversed ? -joints[0] : joints[0];
+    pos->tran.y = 0;
+    pos->tran.z = joints[1];
+    pos->a = pos->b = pos->c = 0;
+    pos->u = pos->v = pos->w = 0;
+    return 0;
+}
+
+int kinematicsInverse(const EmcPose *pos, double *joints,
+                      const KINEMATICS_INVERSE_FLAGS *iflags,
+                      KINEMATICS_FORWARD_FLAGS *fflags) {
+    joints[0] = x_reversed ? -pos->tran.x : pos->tran.x;
+    joints[1] = pos->tran.z;
+    return 0;
+}
