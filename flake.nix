@@ -3,7 +3,7 @@
 
   inputs = {
     # Nixpkgs
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-linuxcnc.url = "github:wucke13/nixpkgs/dev/wucke13/add-linuxcnc";
 
     # disko
