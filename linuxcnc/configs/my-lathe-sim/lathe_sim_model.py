@@ -60,7 +60,8 @@ class ModelConfig:
         if face not in ("up", "down"):
             raise ValueError(f"INI file: [SIM_MODEL]{name}_FACE must be up or down")
         return Tool(number, self._number("SIM_MODEL", name + "_X"), x_sign,
-                    self._table.entry(number), face_up=face == "up")
+                    self._table.entry(number),
+                    tip_z=self._number("SIM_MODEL", name + "_Z"), face_up=face == "up")
 
     def _text(self, section, name):
         value = self._ini.find(section, name)
@@ -210,7 +211,7 @@ class ActiveTip(Translate):
     def apply(self):
         front = self._machine.tool_number == self._config.front_tool.number
         tool = self._config.front_tool if front else self._config.rear_tool
-        self.where = 0, -tool.centre_x, 0
+        self.where = tool.tip_z, -tool.centre_x, 0
         super().apply()
 
 
@@ -345,7 +346,7 @@ class LatheModel:
             return color(ACTIVE_COLOR if active else IDLE_COLOR)
 
         def plate(part, bottom, top):
-            outline = part.outline * (1, tool.x_sign) + (0, -tool.centre_x)
+            outline = part.outline * (1, tool.x_sign) + (tool.tip_z, -tool.centre_x)
             # Mirroring reverses the outline, which has to stay counter-clockwise.
             return Plate(outline[::tool.x_sign], bottom, top)
 

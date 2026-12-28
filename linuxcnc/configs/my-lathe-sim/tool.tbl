@@ -1,2 +1,2 @@
-T1 P1 X+0.000000 Z+0.000000 D0.8 I+87.000000 J+52.000000 Q2 ; Rear SVJCL 2020-16 face up with VCMT 160404, cuts towards the chuck
-T2 P2 X-240.000000 Z+0.000000 D0.8 I+93.000000 J+128.000000 Q1 ; Front SVJCR 2020-16 face down with VCMT 160404, cuts away from the chuck
+T1   P1   D+0.800000 X+0.000000 Z+0.000000 I+87.000000 J+52.000000 Q2 ; Rear SVJCR 2020-16 face down with VCMT 160404, cuts towards the chuck
+T2   P2   D+0.800000 X-240.000000 Z-30.000000 I+93.000000 J+128.000000 Q1 ; Front SVJCL 2020-16 face up with VCMT 160404, cuts away from the chuck

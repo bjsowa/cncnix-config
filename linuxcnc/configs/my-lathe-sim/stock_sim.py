@@ -65,13 +65,15 @@ class Tool:
 
     # Gap between the insert edges and the holder below them
     INSERT_OVERHANG = 1
-    # The tool post, measured from the tip like the holder
+    # The tool post, measured from the tip like the holder. It covers the shank and
+    # extends past it towards the chuck.
     POST_START, POST_END, POST_WIDTH = 35, 75, 45
 
-    def __init__(self, number, centre_x, x_sign, table_entry, face_up=True,
+    def __init__(self, number, centre_x, x_sign, table_entry, tip_z=0, face_up=True,
                  shape=SVJC_2020K16):
         self.number = number
         self.centre_x = centre_x
+        self.tip_z = tip_z
         self.x_sign = x_sign
         self.face_up = face_up
         self.shape = shape
@@ -89,7 +91,7 @@ class Tool:
         near = shape.functional_width - shape.shank_width
         self.shank = Part(self._box(side * near, side * shape.functional_width,
                                     shape.head_length, shape.length))
-        self.post = Part(self._box(side * near, side * (near + self.POST_WIDTH),
+        self.post = Part(self._box(self.shank.z_max - self.POST_WIDTH, self.shank.z_max,
                                    self.POST_START, self.POST_END))
 
     @property
@@ -302,7 +304,8 @@ class CuttingSimulation:
                 self._move_tool(tool, position, previous)
 
     def _move_tool(self, tool, sample, previous):
-        at = sample.z_motor - self._chuck_face_z, tool.tip_radius(sample.x_motor)
+        at = (sample.z_motor + tool.tip_z - self._chuck_face_z,
+              tool.tip_radius(sample.x_motor))
 
         depth = self.stock.cut(tool.insert, *at)
         if depth > self.MIN_DEPTH:
