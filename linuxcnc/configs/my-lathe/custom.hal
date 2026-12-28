@@ -1,2 +1,5 @@
 # Include your custom HAL commands here
 # This file will not be overwritten when you run PNCconf again
+
+# X direction, set by remap_subs/toolchange.ngc
+net x-kins-type       motion.analog-out-00         =>  motion.switchkins-type

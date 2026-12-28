@@ -12,6 +12,9 @@
     {
       linuxcnc = linuxcnc-pkgs.linuxcnc.overrideAttrs (old: {
         patches = old.patches ++ [ ./xhc-whb04b-6.patch ];
+        postPatch = old.postPatch + ''
+          cp ${../linuxcnc/components/lathekins.comp} src/hal/components/lathekins.comp
+        '';
       });
 
       inherit (linuxcnc-pkgs)

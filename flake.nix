@@ -30,18 +30,10 @@
       packages.${system} = {
         # LinuxCNC without realtime, for running linuxcnc/configs/my-lathe-sim on a PC.
         # Renders in software: drawing AXIS with radeonsi can hang AMD GPUs.
-        linuxcnc-sim =
-          let
-            linuxcnc = pkgs.linuxcnc.overrideAttrs (old: {
-              postPatch = old.postPatch + ''
-                cp ${./linuxcnc/components/lathekins.comp} src/hal/components/lathekins.comp
-              '';
-            });
-          in
-          pkgs.writeShellScriptBin "linuxcnc-sim" ''
-            export LIBGL_ALWAYS_SOFTWARE=1
-            exec ${linuxcnc}/bin/linuxcnc "$@"
-          '';
+        linuxcnc-sim = pkgs.writeShellScriptBin "linuxcnc-sim" ''
+          export LIBGL_ALWAYS_SOFTWARE=1
+          exec ${pkgs.linuxcnc}/bin/linuxcnc "$@"
+        '';
       };
 
       nixosConfigurations = {
